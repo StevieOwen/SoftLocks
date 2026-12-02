@@ -19,6 +19,7 @@ class Product extends Model
         'description',
         'sell_price',
         'image',
+        'image_path',
         'characteristics',
         'reorder_point',
         'product_category_id',
@@ -27,7 +28,7 @@ class Product extends Model
         'updated_at',
     ];
 
-    public function product_category(): BelongsTo
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Product_category::class);
     }
@@ -45,5 +46,14 @@ class Product extends Model
     public function purchaseItems(): HasMany
     {
         return $this->hasMany(Purchase_item::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'characteristics' => 'array',
+            'sell_price' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
     }
 }

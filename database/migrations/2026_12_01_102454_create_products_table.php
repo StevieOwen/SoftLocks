@@ -18,7 +18,8 @@ return new class extends Migration
             $table->text('description');
             $table->decimal('sell_price', 12, 2);
             $table->string('image');
-            $table->jsonB('characteristics');
+            $table->string('image_path');
+            $table->jsonB('characteristics')->nullable();
             $table->integer('reorder_point');
             $table->foreignId('product_category_id')->constrained()->onDelete('cascade');
             $table->boolean('is_active')->default(true);

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('supplier_contact');
             $table->timestamp('purchase_date');
             $table->decimal('subtotal',12,2);
-            $table->decimal('aditional cost',12,2);
+            $table->decimal('aditional cost',12,2)->nullable();
             $table->decimal('total amount',12,2);
             $table->enum('status',['draft','ordered','received','cancelled'])->default('draft');
             $table->text('notes')->nullable();
