@@ -23,7 +23,7 @@ class Order_status_history extends Model
         return $this->belongsTo(Order::class);
     }
 
-    public function user(): BelongsTo
+    public function changedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
     }

@@ -16,7 +16,7 @@ class Cart extends Model
         'status',
     ];
 
-    public function cartItems(): HasMany
+    public function items(): HasMany
     {
         return $this->hasMany(Cart_item::class);
     }

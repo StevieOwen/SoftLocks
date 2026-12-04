@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('quantity');
             $table->decimal('unit_price',12,2);
             $table->string('product_name');
-            $table->string('product_reference')->unique();
+            $table->string('product_reference');
             $table->decimal('unit_cost',12,2);
             $table->decimal('subtotal',12,2);
             $table->timestamps();

@@ -47,6 +47,10 @@ class Product extends Model
     {
         return $this->hasMany(Purchase_item::class);
     }
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class, 'product_id');
+    }
 
     protected function casts(): array
     {

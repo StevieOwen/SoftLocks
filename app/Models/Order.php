@@ -31,7 +31,7 @@ class Order extends Model
         return $this->hasMany(Order_item::class);
     }
 
-    public function orderStatusHistories(): HasMany
+    public function statusHistories(): HasMany
     {
         return $this->hasMany(Order_status_history::class);
     }

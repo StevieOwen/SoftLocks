@@ -23,7 +23,7 @@ return new class extends Migration
             $table->enum('status',['draft','ordered','received','cancelled'])->default('draft');
             $table->text('notes')->nullable();
             $table->uuid('created_by')->nullable();
-            $table->foreign('created_by')->references('user_id')->on('users')->onDelete('cascade');
+            $table->foreign('created_by')->references('user_id')->on('users')->restrictOnDelete();
             $table->timestamps();
         });
     }

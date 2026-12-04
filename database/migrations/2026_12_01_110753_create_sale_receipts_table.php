@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained()->onDelete('cascade');
             $table->timestamp('issued_at');
             $table->uuid('issued_by')->nullable();
-            $table->foreign('issued_by')->references('user_id')->on('users')->onDelete('cascade');
+            $table->foreign('issued_by')->references('user_id')->on('users')->restrictOnDelete();
             $table->timestamps();
         });
     }

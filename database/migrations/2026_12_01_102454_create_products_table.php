@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('image_path');
             $table->jsonB('characteristics')->nullable();
             $table->integer('reorder_point');
+            $table->decimal('unit_cost',12,2)->default(0);
             $table->foreignId('product_category_id')->constrained()->onDelete('cascade');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

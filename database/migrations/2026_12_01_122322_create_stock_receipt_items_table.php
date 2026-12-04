@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('stock_receipt_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('stock_receipt_id')->constrained()->onDelete('cascade');
-            $table->foreignId('purchase_item_id')->constrained()->onDelete('cascade');
+            $table->foreignId('stock_receipt_id')->constrained()->restrictOnDelete();
+            $table->foreignId('purchase_item_id')->constrained()->restrictOnDelete();
             $table->integer('quantity_received');
             $table->timestamps();
         });

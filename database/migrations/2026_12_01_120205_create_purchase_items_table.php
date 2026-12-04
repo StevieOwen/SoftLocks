@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('purchase_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('purchase_id')->constrained()->onDelete('cascade');
-            $table->foreignId('product_id')->constrained()->onDelete('cascade')->nullable();
+            $table->foreignId('purchase_id')->constrained()->restrictOnDelete();
+            $table->foreignId('product_id')->constrained()->restrictOnDelete()->nullable();
             $table->string('product_name');
             $table->decimal('unit_cost', 12, 2);
             $table->integer('quantity');

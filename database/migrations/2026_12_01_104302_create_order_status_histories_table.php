@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('previous_status');
             $table->string('new_status');
             $table->uuid('changed_by')->nullable();
-            $table->foreign('changed_by')->references('user_id')->on('users')->onDelete('cascade');
+            $table->foreign('changed_by')->references('user_id')->on('users')->nullOnDelete();
             $table->timestamps();
         });
     }
