@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ExpenseController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -61,7 +62,24 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::post('/manager/purchases', 'storePurchase')->name('manager.purchases.store');
     Route::patch('/manager/purchases/{purchase}', 'updatePurchase')->name('manager.purchases.update');
     Route::delete('/manager/purchases/{purchase}', 'deletePurchase')->name('manager.purchases.delete');
-    
-        
+    Route::post('/manager/purchases/{purchase}/confirm_0rder','confirmOrder')->name('manage.purchases.confirm_order');
+    Route::post('/manager/purchases/{purchase}/confirm_reception','confirmReception')->name('manage.purchases.confirm_reception');
+    Route::post('/manager/purchases/{purchase}/cancell','cancellPurchase')->name('manage.purchases.cancel');     
+    });
+});
+
+Route::middleware(['auth', 'role:manager'])->group(function () {
+    Route::controller(ExpenseController::class)->group(function () {
+    Route::get('/manager/expenses','expenses')->name('manager.expenses');
+    Route::post('/manager/expenses/store','storeExpenses')->name("manager.expenses.store");
+    Route::patch('/manager/expenses/update/{expenses}','updateExpenses')->name('manager.expenses.update');
+    Route::delete('manager/expenses/{expenses}','deleteExpenses')->name('manager.expenses.delete');
+
+     
+    Route::post('/manager/expenses_category/store','storeExpensesCategory')->name("manager.expenses_category.store");
+    Route::patch('/manager/expenses_category/update/{expense_category}','updateExpensesCategory')->name('manager.expenses_category.update');
+    Route::delete('manager/expenses_category/{expense_category}','deleteExpenseCategory')->name('manager.expenses_category.delete');
+
+         
     });
 });

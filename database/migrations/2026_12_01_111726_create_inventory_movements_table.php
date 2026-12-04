@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('inventory_movements', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained()->onDelete('cascade');
+            $table->foreignId('product_id')->constrained()->restrictOnDelete();
             $table->enum('movement_type', ['purchase', 'sale', 'adjustment','return','damaged','loss']);
             $table->integer('quantity');
             $table->string('reference_type')->nullable();
             $table->unsignedBigInteger('reference_id')->nullable();
-            $table->string('reason')->nullable;
+            $table->string('reason')->nullable();
             $table->timestamps();
         });
     }

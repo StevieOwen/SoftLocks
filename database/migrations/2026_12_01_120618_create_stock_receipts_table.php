@@ -17,8 +17,8 @@ return new class extends Migration
             $table->string('reference')->unique();
             $table->text('note')->nullable();
             $table->timestamp('receipt_date');
-            $table->uuid('recorderd_by')->nullable();
-            $table->foreign('recorderd_by')->references('user_id')->on('users')->onDelete('cascade');
+            $table->uuid('recorded_by')->nullable();
+            $table->foreign('recorded_by')->references('user_id')->on('users')->nullOnDelete();
             $table->timestamps();
         });
     }

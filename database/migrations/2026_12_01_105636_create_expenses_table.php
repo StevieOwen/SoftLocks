@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('expense_category_id')->constrained('expense_categories');
+            $table->foreignId('expense_category_id')->constrained('expense_categories')->restrictOnDelete();
             $table->decimal('amount', 12, 2);
             $table->text('description')->nullable();
             $table->date('expense_date');
             $table->string('payment_method')->nullable();
             $table->string('reference')->unique();
             $table->uuid('recorded_by')->nullable();
-            $table->foreign('recorded_by')->references('user_id')->on('users')->onDelete('cascade');
+            $table->foreign('recorded_by')->references('user_id')->on('users')->restrictOnDelete();
             $table->string('receipt_path')->nullable();
             $table->timestamps();
         });

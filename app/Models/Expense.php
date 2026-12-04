@@ -24,7 +24,7 @@ class Expense extends Model
         'updated_at',
     ];
 
-    public function expenseCategory(): BelongsTo
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Expense_category::class, 'expense_category_id');
     }

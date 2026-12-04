@@ -33,7 +33,7 @@ class Purchase extends Model
         return $this->belongsTo(User::class, 'created_by', 'user_id');
     }
 
-    public function purchaseItems(): HasMany
+    public function items(): HasMany
     {
         return $this->hasMany(Purchase_item::class);
     }
