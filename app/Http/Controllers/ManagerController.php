@@ -9,6 +9,10 @@ use App\Services\ProductService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Models\Sale_receipt;
+use App\Models\Inventory_movement;
+use App\Models\stock_receipt;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ManagerController extends Controller
 {
@@ -163,12 +167,89 @@ class ManagerController extends Controller
     ));
     }
 
-    public function sales_receipt(){
+    public function sales_receipt()
+    {
+        $receipts = Sale_receipt::with([
+            'order.orderItems',
+            'issuedBy',
+        ])
+            ->latest('issued_at')
+            ->get();
 
+        return view('manager.sales_receipts', compact('receipts'));
+    }
+    public function downloadSalesReceipt(Sale_receipt $receipt)
+    {
+        $receipt->load([
+            'order.orderItems',
+            'issuer',
+        ]);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView(
+            'manager.pdf.sales_receipt',
+            compact('receipt')
+        );
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'Receipt-' . $receipt->reference . '.pdf'
+        );
     }
 
-    public function stock_receipts(){
+    public function stock_receipts()
+    {
+        $receipts = Stock_receipt::with([
+            'stock_receipt_items',
+            'user',
+        ])
+            ->latest('receipt_date')
+            ->get();
 
+        return view('manager.stock_receipts', compact('receipts'));
+    }
+
+    public function downloadStockReceipt(Stock_receipt $receipt)
+    {
+        $receipt->load([
+            'stock_receipt_items',
+            'user',
+        ]);
+
+        $pdf = Pdf::loadView(
+            'manager.pdf.stock_receipt',
+            compact('receipt')
+        );
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'Stock-Receipt-' . $receipt->reference . '.pdf'
+        );
+    }
+
+    public function inventory_movements()
+    {
+        $movements = Inventory_movement::with('product')
+            ->latest()
+            ->paginate(20);
+
+        $totalMovements = Inventory_movement::count();
+
+        $totalStockIn = Inventory_movement::where('quantity', '>', 0)
+            ->sum('quantity');
+
+        $totalStockOut = abs(
+            Inventory_movement::where('quantity', '<', 0)
+                ->sum('quantity')
+        );
+
+        return view('manager.inventory_movements', compact(
+            'movements',
+            'totalMovements',
+            'totalStockIn',
+            'totalStockOut'
+        ));
     }
 
     public function notifications(){

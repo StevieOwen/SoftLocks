@@ -41,7 +41,11 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::get('/manager/dashboard', 'dashboard')->name('manager.dashboard');
         Route::get('manager/orders','orders')->name('manager.orders');
         Route::get('/manager/sales-receipt','sales_receipt')->name('manager.sales-receipts');
+        Route::get('/manager/sales-receipts/{receipt}/download', 'downloadSalesReceipt')
+                ->name('manager.sales_receipts.download');
         Route::get('/manager/stock-receipts','stock_receipts')->name('manager.stock-receipts');
+        Route::get('/manager/sales-receipts/{receipt}/download', 'downloadStockReceipt')
+                ->name('manager.stock_receipts.download');
         Route::get('/manager/inventory-movements','inventory_movements')->name('manager.inventory-movements');
         Route::get('/manager/notifications','notifications')->name('manager.notifications');
         Route::get('/manager/settings','settings')->name('manager.settings');

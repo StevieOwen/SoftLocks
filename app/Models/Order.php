@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+
 class Order extends Model
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
@@ -26,10 +27,7 @@ class Order extends Model
         'notes',
     ];
 
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(Order_item::class);
-    }
+    
 
     public function statusHistories(): HasMany
     {

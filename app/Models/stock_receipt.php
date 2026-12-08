@@ -19,6 +19,15 @@ class stock_receipt extends Model
         'receipt_date',
         'recorded_by',
     ];
+
+
+    protected function casts(): array
+    {
+        return [
+            'receipt_date' => 'datetime',
+        ];
+    }
+
     public function purchase(): BelongsTo
     {
         return $this->belongsTo(Purchase::class);
@@ -26,7 +35,7 @@ class stock_receipt extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorderd_by', 'user_id');
+        return $this->belongsTo(User::class, 'recorded_by', 'user_id');
     }
 
     public function stock_receipt_items(): HasMany

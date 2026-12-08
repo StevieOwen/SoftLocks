@@ -13,9 +13,34 @@ use Illuminate\Validation\ValidationException;
 
 class ExpenseController extends Controller
 {
-    public function expenses(){
-        return view('manager.expenses');
+    
+    public function expenses()
+    {
+        $expenses = Expense::with('category')
+            ->latest('expense_date')
+            ->paginate(15);
+
+        $categories = Expense_category::withCount('expenses')
+            ->orderBy('name')
+            ->get();
+
+        $totalExpenses = Expense::sum('amount');
+
+        $monthlyExpenses = Expense::whereMonth('expense_date', now()->month)
+            ->whereYear('expense_date', now()->year)
+            ->sum('amount');
+
+        $expenseCount = Expense::count();
+
+        return view('manager.expenses', compact(
+            'expenses',
+            'categories',
+            'totalExpenses',
+            'monthlyExpenses',
+            'expenseCount'
+        ));
     }
+
 
     public function storeExpenses(Request $request)
     {
