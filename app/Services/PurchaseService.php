@@ -7,120 +7,133 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 use App\Services\InventoryMovementService;
+use App\Models\Product;
+;
 
 class PurchaseService
 {
     
     public function createPurchase(array $data, array $items): Purchase
     {
-        // Calculate purchase subtotal from its items.
-        $subtotal = 0;
+        return DB::transaction(function () use ($data, $items) {
 
-        $purchaseItems = [];
+            $subtotal = 0;
+            $purchaseItems = [];
 
-        foreach ($items as $item) {
+            foreach ($items as $item) {
 
-            $itemSubtotal = round(
-                $item['unit_cost'] * $item['quantity'],
+                $product = Product::findOrFail($item['product_id']);
+
+                $itemSubtotal = round(
+                    (float) $item['unit_cost'] * (float) $item['quantity'],
+                    2
+                );
+
+                $subtotal += $itemSubtotal;
+
+                $purchaseItems[] = [
+                    'product_id' => $product->id,
+                    'product_name' => $product->title,
+                    'unit_cost' => $item['unit_cost'],
+                    'quantity' => $item['quantity'],
+                    'subtotal' => $itemSubtotal,
+                ];
+            }
+
+            $data['subtotal'] = round($subtotal, 2);
+
+            $data['total_amount'] = round(
+                $subtotal + (float) ($data['additional_cost'] ?? 0),
                 2
             );
 
-            $subtotal += $itemSubtotal;
+            // Create purchase.
+            $purchase = Purchase::create($data);
 
-            $purchaseItems[] = [
-                'product_id' => $item['product_id'],
-                'unit_cost' => $item['unit_cost'],
-                'quantity' => $item['quantity'],
-                'subtotal' => $itemSubtotal,
-            ];
-        }
+            // Create associated purchase items.
+            $purchase->items()->createMany($purchaseItems);
 
-        $data['subtotal'] = round($subtotal, 2);
-
-        $data['total_amount'] = round(
-            $subtotal + ($data['additional_cost'] ?? 0),
-            2
-        );
-
-        // Create purchase.
-        $purchase = Purchase::create($data);
-
-        // Create associated purchase items.
-        $purchase->items()->createMany($purchaseItems);
-
-        return $purchase->load('items');
+            return $purchase->load('items');
+        });
     }
 
+    public function updatePurchase(Purchase $purchase,array $data,array $items): Purchase 
+    {
 
-   
-    public function updatePurchase(
-        Purchase $purchase,
-        array $data,
-        array $items
-    ): Purchase {
+        return DB::transaction(function () use ($purchase, $data, $items) {
 
-        // Only draft purchases can be modified.
-        if ($purchase->status !== 'draft') {
-            throw new \RuntimeException(
-                'Only draft purchases can be modified.'
+            // Lock purchase and verify its status.
+            $purchase = Purchase::whereKey($purchase->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($purchase->status !== 'draft') {
+                throw new \RuntimeException(
+                    'Only draft purchases can be modified.'
+                );
+            }
+
+            // Fields allowed for modification.
+            $allowedFields = [
+                'supplier_name',
+                'supplier_contact',
+                'purchase_date',
+                'additional_cost',
+                'notes',
+            ];
+
+            $purchaseData = array_intersect_key(
+                $data,
+                array_flip($allowedFields)
             );
-        }
 
-        // Fields allowed for modification.
-        $allowedFields = [
-            'supplier_name',
-            'supplier_contact',
-            'purchase_date',
-            'additional_cost',
-            'notes',
-        ];
+            $additionalCost = (float) (
+                $purchaseData['additional_cost']
+                ?? $purchase->additional_cost
+                ?? 0
+            );
 
-        $purchaseData = array_intersect_key(
-            $data,
-            array_flip($allowedFields)
-        );
+            // Calculate purchase subtotal and prepare items.
+            $subtotal = 0;
+            $purchaseItems = [];
 
-        // Calculate purchase subtotal.
-        $subtotal = 0;
-        $purchaseItems = [];
+            foreach ($items as $item) {
 
-        foreach ($items as $item) {
+                $product = Product::findOrFail($item['product_id']);
 
-            $itemSubtotal = round(
-                $item['unit_cost'] * $item['quantity'],
+                $itemSubtotal = round(
+                    (float) $item['unit_cost'] * (float) $item['quantity'],
+                    2
+                );
+
+                $subtotal += $itemSubtotal;
+
+                $purchaseItems[] = [
+                    'product_id' => $product->id,
+                    'product_name' => $product->title,
+                    'unit_cost' => $item['unit_cost'],
+                    'quantity' => $item['quantity'],
+                    'subtotal' => $itemSubtotal,
+                ];
+            }
+
+            $purchaseData['subtotal'] = round($subtotal, 2);
+
+            $purchaseData['total_amount'] = round(
+                $subtotal + $additionalCost,
                 2
             );
 
-            $subtotal += $itemSubtotal;
+            // Update purchase information.
+            $purchase->update($purchaseData);
 
-            $purchaseItems[] = [
-                'product_id' => $item['product_id'],
-                'unit_cost' => $item['unit_cost'],
-                'quantity' => $item['quantity'],
-                'subtotal' => $itemSubtotal,
-            ];
-        }
+            // Replace existing purchase items.
+            $purchase->items()->delete();
 
-        $purchaseData['subtotal'] = round($subtotal, 2);
+            $purchase->items()->createMany($purchaseItems);
 
-        $additionalCost = $purchaseData['additional_cost']
-            ?? $purchase->additional_cost
-            ?? 0;
-
-        $purchaseData['total_amount'] = round(
-            $subtotal + $additionalCost,
-            2
-        );
-
-        // Update purchase information.
-        $purchase->update($purchaseData);
-
-        // Replace existing purchase items.
-        $purchase->items()->delete();
-
-        $purchase->items()->createMany($purchaseItems);
-
-        return $purchase->refresh()->load('items');
+            return $purchase->refresh()->load('items');
+        });
     }
 
     
@@ -148,9 +161,10 @@ class PurchaseService
 
     
     public function change_status_to_received(
-        Purchase $purchase,
-        string $userId,
-        ?string $note = null
+    Purchase $purchase,
+    string $userId,
+    ?string $note,
+    string $receivedDate
     ): Stock_receipt {
 
         // Only ordered purchases can be received.
@@ -185,11 +199,11 @@ class PurchaseService
             'purchase_id' => $purchase->id,
             'reference' => $reference,
             'note' => $note,
-            'receipt_date' => now(),
-            'recorderd_by' => $userId,
+            'receipt_date' => $receivedDate,
+            'recorded_by' => $userId,
         ]);
 
-        // Create an inventory movement for each purchase item.
+        // Create inventory movement for each purchase item.
         $inventoryService = app(InventoryMovementService::class);
 
         foreach ($items as $item) {
@@ -209,8 +223,9 @@ class PurchaseService
             );
         }
 
-        // Update purchase status only after all movements are created.
+        // Update purchase status and reception date.
         $purchase->status = 'received';
+        $purchase->received_date = $receivedDate;
         $purchase->save();
 
         return $receipt;

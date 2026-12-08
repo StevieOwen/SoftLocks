@@ -17,7 +17,7 @@ class stock_receipt extends Model
         'reference',
         'note',
         'receipt_date',
-        'recorderd_by',
+        'recorded_by',
     ];
     public function purchase(): BelongsTo
     {

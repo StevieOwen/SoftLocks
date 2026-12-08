@@ -3,16 +3,18 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Services\UserService;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use App\Actions\Fortify\PasswordValidationRules;
 use Illuminate\Support\Facades\Log;
+
 use App\Models\User;
+use App\Models\Audit_log;
+use App\Services\UserService;
+use App\Services\AuditLogService;
 
 class AdminController extends Controller
 {
-    use PasswordValidationRules;
-
     private UserService $userService;
 
     private AuditLogService $auditLogService;
@@ -26,11 +28,30 @@ class AdminController extends Controller
     }
 
     /**
+     * Password validation rules
+     */
+    protected function passwordRules(): array
+    {
+        return [
+            'required',
+            'string',
+            'min:8',
+            'confirmed',
+            'regex:/[a-z]/',
+            'regex:/[A-Z]/',
+            'regex:/[0-9]/',
+            'regex:/[@$!%*#?&]/',
+        ];
+    }
+
+    /**
      * Admin dashboard
      */
     public function dashboard()
     {
-        return view('admin.dashboard');
+        $audits = Audit_log::latest()->paginate(15);
+
+        return view('admin.dashboard', compact('audits'));
     }
 
     /**
@@ -59,13 +80,10 @@ class AdminController extends Controller
         ]);
 
         try {
-
             DB::transaction(function () use ($data) {
 
-                // Create user
                 $user = $this->userService->createUser($data);
 
-                // Record audit log
                 $this->auditLogService->log(
                     'user_created',
                     "Created user account for {$user->name} ({$user->email}) with role {$user->role}.",
@@ -107,7 +125,6 @@ class AdminController extends Controller
                     ->ignore($user->user_id, 'user_id'),
             ],
 
-            // Password is optional during updates
             'password' => [
                 'nullable',
                 ...array_slice($this->passwordRules(), 1),
@@ -115,24 +132,21 @@ class AdminController extends Controller
 
             'role' => 'required|in:admin,manager',
 
-            'is_active' => 'required|boolean',
+            // Database enum values
+            'is_active' => 'required|in:yes,no',
         ]);
 
-        // Do not overwrite the existing password with null
         if (empty($data['password'])) {
             unset($data['password']);
         }
 
         try {
-
             DB::transaction(function () use ($user, $data) {
 
-                // Update user
                 $this->userService->updateUser($user, $data);
 
                 $updatedUser = $user->refresh();
 
-                // Record audit log
                 $this->auditLogService->log(
                     'user_updated',
                     "Updated user account for {$updatedUser->name} ({$updatedUser->email}).",
@@ -164,18 +178,16 @@ class AdminController extends Controller
     public function deleteUser(User $user)
     {
         // Prevent an administrator from deleting their own account
-        if ((string) Auth::id() === (string) $user->user_id) {
+        if ((string) auth()->user()->user_id === (string) $user->user_id) {
             return back()
                 ->with('error', 'You cannot delete your own account.');
         }
 
-        // Preserve user details before deletion
         $userId = $user->user_id;
         $userName = $user->name;
         $userEmail = $user->email;
 
         try {
-
             DB::transaction(function () use (
                 $user,
                 $userId,
@@ -183,7 +195,6 @@ class AdminController extends Controller
                 $userEmail
             ) {
 
-                // Record audit log before deleting the user
                 $this->auditLogService->log(
                     'user_deleted',
                     "Deleted user account for {$userName} ({$userEmail}).",
@@ -191,7 +202,6 @@ class AdminController extends Controller
                     (string) $userId
                 );
 
-                // Delete user
                 $this->userService->deleteUser($user);
             });
 
@@ -217,5 +227,100 @@ class AdminController extends Controller
     public function settings()
     {
         return view('admin.settings');
+    }
+
+    /**
+     * Update admin profile information
+     */
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')
+                    ->ignore($user->user_id, 'user_id'),
+            ],
+        ]);
+
+        try {
+            DB::transaction(function () use ($user, $data) {
+
+                $user->update($data);
+
+                $this->auditLogService->log(
+                    'profile_updated',
+                    "Updated personal information for {$user->name} ({$user->email}).",
+                    'User',
+                    (string) $user->user_id
+                );
+            });
+
+            return back()
+                ->with('success', 'Your information was updated successfully.');
+
+        } catch (\Throwable $e) {
+
+            Log::error('Admin profile update failed', [
+                'user_id' => $user->user_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withInput()
+                ->with('error', 'Unable to update your information. Please try again.');
+        }
+    }
+
+    /**
+     * Update admin password
+     */
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+
+            'password' => [
+                'required',
+                ...array_slice($this->passwordRules(), 1),
+            ],
+        ]);
+
+        $user = auth()->user();
+
+        try {
+            DB::transaction(function () use ($user, $request) {
+
+                $user->update([
+                    'password' => Hash::make($request->password),
+                ]);
+
+                $this->auditLogService->log(
+                    'password_updated',
+                    "Changed account password for {$user->name} ({$user->email}).",
+                    'User',
+                    (string) $user->user_id
+                );
+            });
+
+            return back()
+                ->with('success', 'Your password was changed successfully.');
+
+        } catch (\Throwable $e) {
+
+            Log::error('Admin password update failed', [
+                'user_id' => $user->user_id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->with('error', 'Unable to update your password. Please try again.');
+        }
     }
 }

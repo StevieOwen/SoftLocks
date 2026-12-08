@@ -19,10 +19,11 @@ class Purchase extends Model
         'supplier_contact',
         'purchase_date',
         'subtotal',
-        'aditional cost',
-        'total amount',
+        'aditional_cost',
+        'total_amount',
         'status',
         'notes',
+        'received_date',
         'created_by',
         'created_at',
         'updated_at',
@@ -40,7 +41,7 @@ class Purchase extends Model
 
     public function stockReceipts(): HasOne
     {
-        return $this->hasMany(stock_receipt::class);
+        return $this->hasOne(stock_receipt::class);
     }
 
 }

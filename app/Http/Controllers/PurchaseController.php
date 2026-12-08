@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Services\AuditLogService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 
 use Illuminate\Http\Request;
@@ -18,8 +19,15 @@ class PurchaseController extends Controller
 {
    public function purchases()
     {
-        $purchases = Purchase::latest()->get();
-        return view('manager.purchases', compact('purchases'));
+        $purchases = Purchase::with(['items.product'])
+            ->latest()
+            ->get();
+
+        $products = Product::where('is_active', true)
+            ->orderBy('title')
+            ->get(['id', 'title', 'reference', 'unit_cost']);
+
+        return view('manager.purchases', compact('purchases', 'products'));
     }
 
         
@@ -197,11 +205,11 @@ class PurchaseController extends Controller
     public function confirmReception(Request $request, Purchase $purchase)
     {
         $data = $request->validate([
-            'note' => 'nullable|string|max:1000',
+            'received_date' => ['required', 'date', 'before_or_equal:today'],
+            'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
         try {
-
             DB::transaction(function () use ($purchase, $data) {
 
                 // Lock purchase to prevent concurrent reception.
@@ -212,8 +220,9 @@ class PurchaseController extends Controller
                 $receipt = app(PurchaseService::class)
                     ->change_status_to_received(
                         $lockedPurchase,
-                        (string) auth()->id(),
-                        $data['note'] ?? null
+                        (string) auth()->user()->user_id,
+                        $data['note'] ?? null,
+                        $data['received_date']
                     );
 
                 app(AuditLogService::class)->log(
@@ -241,13 +250,13 @@ class PurchaseController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', 'Unable to confirm purchase reception. Please try again.');
+                ->with('error', 'Unable to confirm purchase reception: ' . $e->getMessage());
         }
     }
 
 
     
-    public function cancell(Request $request, Purchase $purchase)
+    public function cancellPurchase(Request $request, Purchase $purchase)
     {
         try {
 

@@ -21,14 +21,7 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('/logout', 'logout')->name('logout');
 });
 
-
-Route::middleware(['auth', 'role:manager'])->group(function () {
-    Route::controller(ManagerController::class)->group(function () {
-        Route::get('/manager/dashboard', 'dashboard')->name('manager.dashboard');
-
-     // Add more manager routes here
-    });
-
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::controller(AdminController::class)->group(function () {
         Route::get('/admin/dashboard', 'dashboard')->name('admin.dashboard');
         Route::get('/admin/users', 'users')->name('admin.users');
@@ -37,7 +30,25 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::delete('/admin/users/{user}', 'deleteUser')->name('admin.users.delete');
 
         Route::get('admin/settings', 'settings')->name('admin.settings');
+        Route::patch('/admin/settings','updateProfile')->name('admin.settings.update');
+        Route::patch('/admin/settings/password', 'updatePassword')->name('admin.settings.password');
     });
+});
+
+
+Route::middleware(['auth', 'role:manager'])->group(function () {
+    Route::controller(ManagerController::class)->group(function () {
+        Route::get('/manager/dashboard', 'dashboard')->name('manager.dashboard');
+        Route::get('manager/orders','orders')->name('manager.orders');
+        Route::get('/manager/sales-receipt','sales_receipt')->name('manager.sales-receipts');
+        Route::get('/manager/stock-receipts','stock_receipts')->name('manager.stock-receipts');
+        Route::get('/manager/inventory-movements','inventory_movements')->name('manager.inventory-movements');
+        Route::get('/manager/notifications','notifications')->name('manager.notifications');
+        Route::get('/manager/settings','settings')->name('manager.settings');
+
+    });
+
+
 
     Route::controller(ProductController::class)->group(function () {
         
@@ -46,22 +57,21 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::patch('/manager/products/{product}', 'updateProduct')->name('manager.products.update');
         Route::delete('/manager/products/{product}', 'deleteProduct')->name('manager.products.delete');
 
-        Route::get('/manager/product_categories', 'productCategories')->name('manager.product_categories');
         Route::post('/manager/product_categories', 'storeProductCategory')->name('manager.product_categories.store');
         Route::patch('/manager/product_categories/{category}', 'updateProductCategory')->name('manager.product_categories.update');
         Route::delete('/manager/product_categories/{category}', 'deleteProductCategory')->name('manager.product_categories.delete');
 
     });
 
-     Route::controller(PurchaseController::class)->group(function () {
+    Route::controller(PurchaseController::class)->group(function () {
 
         Route::get('/manager/purchases', 'purchases')->name('manager.purchases');
         Route::post('/manager/purchases', 'storePurchase')->name('manager.purchases.store');
         Route::patch('/manager/purchases/{purchase}', 'updatePurchase')->name('manager.purchases.update');
         Route::delete('/manager/purchases/{purchase}', 'deletePurchase')->name('manager.purchases.delete');
-        Route::post('/manager/purchases/{purchase}/confirm_0rder','confirmOrder')->name('manage.purchases.confirm_order');
-        Route::post('/manager/purchases/{purchase}/confirm_reception','confirmReception')->name('manage.purchases.confirm_reception');
-        Route::post('/manager/purchases/{purchase}/cancell','cancellPurchase')->name('manage.purchases.cancel');     
+        Route::post('/manager/purchases/{purchase}/confirm_0rder','confirmOrder')->name('manager.purchases.confirm_order');
+        Route::post('/manager/purchases/{purchase}/confirm_reception','confirmReception')->name('manager.purchases.confirm_reception');
+        Route::post('/manager/purchases/{purchase}/cancell','cancellPurchase')->name('manager.purchases.cancel');     
     });
 
     Route::controller(ExpenseController::class)->group(function () {
@@ -87,10 +97,10 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
 });
 
 
-Route::controller(OrderController::class)->group(function () {
+// Route::controller(OrderController::class)->group(function () {
 
-        Route::get('/orders/{order}','show')->name('orders.show');
-});
+//         Route::get('/orders/{order}','show')->name('orders.show');
+// });
 
 Route::controller(CartController::class)->group(function () {
 

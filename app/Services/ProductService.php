@@ -8,24 +8,38 @@ class ProductService
 {
     public function createProductCategory(array $data)
     {
+        $allowedFields = ['name', 'description', 'is_active'];
+
+        $data = array_intersect_key($data, array_flip($allowedFields));
+
         return Product_category::create($data);
     }
 
     public function updateProductCategory(Product_category $category, array $data)
     {
-        //Fields allowed for modification
-        $allowedFields = ['name','description','is_active'];
+        $allowedFields = ['name', 'description', 'is_active'];
 
-        // Filter the incoming array to only include allowed keys, then update & save
-        $category->update(array_intersect_key($data, array_flip($allowedFields)));
+        $data = array_intersect_key($data, array_flip($allowedFields));
 
-        return $category;
+        $category->update($data);
+
+        return $category->fresh();
     }
+
     public function deleteProductCategory(Product_category $category)
     {
+        // Prevent deleting a category that still contains products.
+        $hasProducts = Product::where(
+            'product_category_id',
+            $category->id
+        )->exists();
+
+        if ($hasProducts) {
+            return false;
+        }
+
         return $category->delete();
     }
-
 
     public function createProduct(array $data)
     {

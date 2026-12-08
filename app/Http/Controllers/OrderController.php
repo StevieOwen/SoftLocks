@@ -25,7 +25,7 @@ class OrderController extends Controller
             $authorizedOrders = session()->get('authorized_orders', []);
 
             abort_unless(
-                in_array($order->id, $authorizedOrders),
+                in_array($order->id, $authorizedOrders),                                                                                 
                 403
             );
         }
@@ -48,7 +48,7 @@ class OrderController extends Controller
             ->get();
 
         if (auth()->check()) {
-            return view('manager.orders.show', compact(
+            return view('manager.orders', compact(
                 'order',
                 'orderItems',
                 'payment',
@@ -57,7 +57,7 @@ class OrderController extends Controller
             ));
         }
 
-        return view('customer.orders.show', compact(
+        return view('customer.orders', compact(
             'order',
             'orderItems',
             'payment',

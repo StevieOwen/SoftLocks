@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable,HasUuid;
+    use HasFactory, Notifiable,HasUuids;
 
     /**
      * Get the attributes that should be cast.

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 use App\Models\Product;
+use App\Models\Inventory_movement;
 
 class InventoryMovementService
 {
