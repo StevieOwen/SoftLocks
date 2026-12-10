@@ -10,9 +10,14 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\CustomerController;
 
-Route::get('/', function () {
-    return view('welcome');
+
+Route::controller(CustomerController::class)->group(function(){
+
+    Route::get('/', 'products')->name('customer.products');
+
 });
 
 Route::controller(AuthController::class)->group(function () {
@@ -47,8 +52,10 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::get('/manager/sales-receipts/{receipt}/download', 'downloadStockReceipt')
                 ->name('manager.stock_receipts.download');
         Route::get('/manager/inventory-movements','inventory_movements')->name('manager.inventory-movements');
-        Route::get('/manager/notifications','notifications')->name('manager.notifications');
         Route::get('/manager/settings','settings')->name('manager.settings');
+
+        Route::patch('/manager/settings/{user}/update','updateuser')->name('manager.update');
+        Route::patch('/manager/settings/{user}/update/password','updatePassword')->name('manager.update_password');
 
     });
 
@@ -98,20 +105,38 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::post('/orders/{order}/confirm', 'confirm')->name('orders.confirm');
         Route::patch('/orders/{order}/status', 'updateStatus')->name('orders.status');
     });
+
+    Route::controller(NotificationController::class)->group(function(){
+        Route::get('/manager/notifications', 'notifications')
+            ->name('manager.notifications');
+
+        Route::patch('/manager/notifications/{notification}/read', 'markNotificationAsRead')
+            ->name('manager.notifications.read');
+
+        Route::patch('/manager/notifications/read-all', 'markAllNotificationsAsRead')
+            ->name('manager.notifications.read_all');
+
+    });
 });
 
 
-// Route::controller(OrderController::class)->group(function () {
+Route::controller(OrderController::class)->group(function () {
 
-//         Route::get('/orders/{order}','show')->name('orders.show');
-// });
+    Route::get('/orders/{order}','show')->name('orders.show');
+    Route::get('/my-orders', 'customerOrders')->name('customer.orders');
+    Route::get('/orders/index','index')->name('orders.index');
+    Route::post('/orders/store','store')->name('orders.store');
+    Route::post('/orders/buy-now','buyNow')->name('orders.buyNow');
+
+});
 
 Route::controller(CartController::class)->group(function () {
 
-        Route::get('/customer/carts','carts')->name('cart.index');
-        Route::post('/customer/cart/add/{product}','store')->name('cart.store');
-        Route::patch('/customer/cart/{cart_item}','update')->name('cart.update');
-        Route::delete('/customer/cart/{cart_item}','destroy')->name('cart.destroy');
+    Route::get('/customer/carts','carts')->name('cart.index');
+    Route::post('/customer/cart/add/{product}','store')->name('cart.store');
+    Route::patch('/customer/cart/{cart_item}','update')->name('cart.update');
+    Route::delete('/customer/cart/{cart_item}','destroy')->name('cart.destroy');
+
 
 
 });
@@ -124,4 +149,3 @@ Route::controller(CheckoutController::class)->group(function () {
 
 
 });
-

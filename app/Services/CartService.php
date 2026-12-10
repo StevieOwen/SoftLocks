@@ -29,7 +29,7 @@ class CartService
         Cart $cart,
         Product $product,
         int $quantity = 1
-    ): CartItem {
+    ): Cart_item {
         if ($quantity < 1) {
             throw ValidationException::withMessages([
                 'quantity' => 'Quantity must be at least 1.',
@@ -65,9 +65,9 @@ class CartService
      */
     public function updateItem(
         Cart $cart,
-        CartItem $item,
+        Cart_item $item,
         int $quantity
-    ): CartItem {
+    ): Cart_item {
         if ($quantity < 1) {
             throw ValidationException::withMessages([
                 'quantity' => 'Quantity must be at least 1.',
@@ -92,7 +92,7 @@ class CartService
     /**
      * Remove an item from the cart.
      */
-    public function removeItem(Cart $cart, CartItem $item): bool
+    public function removeItem(Cart $cart, Cart_item $item): bool
     {
         return DB::transaction(function () use ($cart, $item) {
 

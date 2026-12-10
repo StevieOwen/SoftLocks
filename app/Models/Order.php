@@ -28,20 +28,23 @@ class Order extends Model
     ];
 
     
-
+    public function items(): HasMany
+    {
+        return $this->hasMany(Order_item::class,'order_id','id');
+    }
     public function statusHistories(): HasMany
     {
-        return $this->hasMany(Order_status_history::class);
+        return $this->hasMany(Order_status_history::class,'order_id','id');
     }
 
     public function saleReceipts(): HasOne
     {
-        return $this->hasMany(Sale_receipt::class);
+        return $this->hasMany(Sale_receipt::class,'order_id','id');
     }
 
     public function payments(): HasMany
     {
-        return $this->hasMany(Payment::class);
+        return $this->hasMany(Payment::class,'order_id','id');
     }
 
     

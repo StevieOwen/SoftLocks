@@ -30,7 +30,7 @@ class Product extends Model
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Product_category::class);
+        return $this->belongsTo(Product_category::class,'product_category_id','id');
     }
 
     public function orderItems(): HasMany

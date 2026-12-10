@@ -2,6 +2,7 @@
 
 namespace App\Services;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
@@ -25,4 +26,26 @@ class UserService
     {
         return $user->delete();
     }
+
+    public function updatePersonalInformation(User $user, array $data)
+    {
+        // Only fields allowed for personal profile updates
+        $allowedFields = ['name', 'email'];
+
+        $user->update(
+            array_intersect_key($data, array_flip($allowedFields))
+        );
+
+        return $user;
+    }
+
+    public function updatePassword(User $user, string $password)
+    {
+        $user->update([
+            'password' => Hash::make($password),
+        ]);
+
+        return $user;
+    }
+
 }

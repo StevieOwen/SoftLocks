@@ -13,6 +13,7 @@ use App\Models\Sale_receipt;
 use App\Models\Inventory_movement;
 use App\Models\stock_receipt;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Validation\Rule;
 
 class ManagerController extends Controller
 {
@@ -252,8 +253,54 @@ class ManagerController extends Controller
         ));
     }
 
-    public function notifications(){
 
+    public function settings(){
+        $user=auth()->user();
+        return view('manager.settings',compact('user'));
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        abort_unless(
+            $user->user_id === auth()->user()->user_id,
+            403
+        );
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
+            ],
+        ]);
+
+        $this->userService->updatePersonalInformation($user, $data);
+
+        return redirect()
+            ->route('manager.settings')
+            ->with('success', 'Personal information updated successfully.');
+    }
+
+
+    public function updatePassword(Request $request, User $user)
+    {
+        abort_unless(
+            $user->user_id === auth()->user()->user_id,
+            403
+        );
+
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $this->userService->updatePassword($user, $data['password']);
+
+        return redirect()
+            ->route('manager.settings')
+            ->with('success', 'Password changed successfully.');
     }
 
     

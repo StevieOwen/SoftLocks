@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
-use App\Models\CartItem;
+use App\Models\Cart_item;
 use App\Models\Product;
 use App\Services\CartService;
 use Illuminate\Http\Request;
@@ -70,41 +70,63 @@ class CartController extends Controller
     /**
      * Update the quantity of a cart item.
      */
-    public function update(Request $request, CartItem $cart_item)
+    /**
+ * Update the quantity of a cart item.
+ */
+    public function update(Request $request, Cart_item $cart_item)
     {
+        // Validate the requested quantity
         $data = $request->validate([
             'quantity' => 'required|integer|min:1',
         ]);
 
+        // Retrieve the customer's active cart using the current session
         $cart = Cart::where('session_id', session()->getId())
             ->where('status', 'active')
             ->firstOrFail();
 
+        // Ensure the cart item belongs to the customer's active cart
+        abort_unless(
+            (string) $cart_item->cart_id === (string) $cart->id,
+            404
+        );
+
+        // Update the cart item quantity through the service
         $this->cartService->updateItem(
             $cart,
             $cart_item,
             $data['quantity']
         );
 
-        return redirect()->route('cart.index')
+        return redirect()
+            ->route('cart.index')
             ->with('success', 'Cart updated successfully.');
     }
 
     /**
      * Remove a product from the cart.
      */
-    public function destroy(CartItem $cart_item)
+   public function destroy(Cart_item $cart_item)
     {
+        // Retrieve the customer's active cart using the current session
         $cart = Cart::where('session_id', session()->getId())
             ->where('status', 'active')
             ->firstOrFail();
 
+        // Ensure the cart item belongs to the customer's active cart
+        abort_unless(
+            (string) $cart_item->cart_id === (string) $cart->id,
+            404
+        );
+
+        // Remove the cart item through the service
         $this->cartService->removeItem(
             $cart,
             $cart_item
         );
 
-        return redirect()->route('cart.index')
+        return redirect()
+            ->route('cart.index')
             ->with('success', 'Product removed from your cart.');
     }
 }
