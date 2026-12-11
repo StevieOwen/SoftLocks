@@ -1,8 +1,5 @@
-
 .git
-.gitignore
 .github
-
 .env
 .env.*
 !.env.example
@@ -10,17 +7,19 @@
 node_modules
 vendor
 
+.phpunit.cache
+.phpunit.result.cache
+
+tests
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 
-.phpunit.cache
-.phpunit.result.cache
-
-tests
-coverage
-
-.DS_Store
 .idea
 .vscode
+
+.DS_Store
+Thumbs.db
+
+docker-compose.yml
