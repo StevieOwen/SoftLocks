@@ -22,8 +22,12 @@ Route::controller(CustomerController::class)->group(function(){
 
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'login')->name('login.store');
-    Route::post('/logout', 'logout')->name('logout');
+    Route::post('/login', 'login')->name('login.store')->middleware('throttle:5,1');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -49,7 +53,7 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::get('/manager/sales-receipts/{receipt}/download', 'downloadSalesReceipt')
                 ->name('manager.sales_receipts.download');
         Route::get('/manager/stock-receipts','stock_receipts')->name('manager.stock-receipts');
-        Route::get('/manager/sales-receipts/{receipt}/download', 'downloadStockReceipt')
+        Route::get('/manager/stock-receipts/{receipt}/download', 'downloadStockReceipt')
                 ->name('manager.stock_receipts.download');
         Route::get('/manager/inventory-movements','inventory_movements')->name('manager.inventory-movements');
         Route::get('/manager/settings','settings')->name('manager.settings');
@@ -80,7 +84,7 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
         Route::post('/manager/purchases', 'storePurchase')->name('manager.purchases.store');
         Route::patch('/manager/purchases/{purchase}', 'updatePurchase')->name('manager.purchases.update');
         Route::delete('/manager/purchases/{purchase}', 'deletePurchase')->name('manager.purchases.delete');
-        Route::post('/manager/purchases/{purchase}/confirm_0rder','confirmOrder')->name('manager.purchases.confirm_order');
+        Route::post('/manager/purchases/{purchase}/confirm_Order','confirmOrder')->name('manager.purchases.confirm_order');
         Route::post('/manager/purchases/{purchase}/confirm_reception','confirmReception')->name('manager.purchases.confirm_reception');
         Route::post('/manager/purchases/{purchase}/cancell','cancellPurchase')->name('manager.purchases.cancel');     
     });

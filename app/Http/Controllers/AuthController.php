@@ -3,54 +3,112 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
-
-use App\Services\UserService;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    /**
+     * Display the login page.
+     */
     public function showLoginForm()
     {
+        if (Auth::check()) {
+            $user = Auth::user();
+
+            if ($user->is_active !== 'yes') {
+                Auth::logout();
+
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+
+                return redirect()->route('login');
+            }
+
+            return match ($user->role) {
+                'admin' => redirect()->route('admin.dashboard'),
+                'manager' => redirect()->route('manager.dashboard'),
+                default => redirect('/'),
+            };
+        }
+
         return view('auth.login');
     }
 
-    public function login(Request $request){
-        $credentials=$request->validate([
-            'email'=>['required','string','email','max:255'],
-            'password'=>['required','string','max:255'],
+    /**
+     * Authenticate an admin or manager.
+     */
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'max:255',
+            ],
         ]);
 
+        // Only active accounts can authenticate.
+        $credentials['is_active'] = 'yes';
+
         if (Auth::attempt($credentials)) {
-        // Regenerate the session to prevent session fixation attacks
-        $request->session()->regenerate();
 
-        // Get the currently authenticated user
-        $user = Auth::user();
+            // Prevent session fixation.
+            $request->session()->regenerate();
 
-        // Redirect based on the user's role
-        return match ($user->role) {
-            'admin' => redirect()->intended('admin/dashboard'),
-            'manager' => redirect()->intended('manager/dashboard'),
-            default => redirect()->intended('/'),
-        };
+            $user = Auth::user();
 
+            // Redirect according to the user's role.
+            return match ($user->role) {
+                'admin' => redirect()->intended(route('admin.dashboard')),
+                'manager' => redirect()->intended(route('manager.dashboard')),
+
+                default => $this->rejectAuthenticatedUser($request),
+            };
         }
-        // 3. If authentication fails, redirect back with an error message
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+
+        return back()
+            ->withErrors([
+                'email' => 'The provided credentials do not match our records.',
+            ])
+            ->onlyInput('email');
     }
 
-    public function logout(Request $request)
+    /**
+     * Reject authenticated accounts without an allowed role.
+     */
+    private function rejectAuthenticatedUser(Request $request)
     {
-        // Perform logout logic here
-        auth()->logout();
+        Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()
+            ->route('login')
+            ->withErrors([
+                'email' => 'You are not authorized to access this application.',
+            ]);
+    }
+
+    /**
+     * Log the user out.
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        // Invalidate the current session.
+        $request->session()->invalidate();
+
+        // Generate a new CSRF token.
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }
