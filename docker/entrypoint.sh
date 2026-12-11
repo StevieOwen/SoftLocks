@@ -1,5 +1,4 @@
-
-#!/bin/bash
+#!/bin/sh
 
 set -e
 
@@ -17,7 +16,7 @@ mkdir -p \
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 
-# Set default Render port
+# Set Render port
 export PORT="${PORT:-10000}"
 
 # Generate Nginx configuration
