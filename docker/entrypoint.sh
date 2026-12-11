@@ -5,28 +5,34 @@ set -e
 
 cd /var/www/html
 
-# Use Render's assigned port.
+echo "Preparing Laravel application..."
+
+mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+
+chown -R www-data:www-data storage bootstrap/cache
+
+# Generate Nginx configuration using Render's PORT variable.
 export PORT="${PORT:-10000}"
 
-# Generate Nginx configuration using only the PORT variable.
 envsubst '${PORT}' \
     < /etc/nginx/templates/default.conf.template \
     > /etc/nginx/conf.d/default.conf
 
-# Ensure Laravel writable directories have correct permissions.
-mkdir -p storage/framework/cache \
-         storage/framework/sessions \
-         storage/framework/views \
-         storage/logs \
-         bootstrap/cache
+# Clear stale cached configuration.
+php artisan optimize:clear
 
-chown -R www-data:www-data storage bootstrap/cache
-
-# Cache Laravel configuration, routes, events and views
-# using the runtime environment variables.
-if [ "${APP_ENV:-production}" = "production" ]; then
-    php artisan optimize
+# Cache Laravel configuration and routes in production.
+if [ "$APP_ENV" = "production" ]; then
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
 fi
 
-# Start Supervisor, Nginx and PHP-FPM.
-exec "$@"
+echo "Starting application..."
+
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
