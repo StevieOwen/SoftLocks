@@ -7,11 +7,9 @@ FROM node:22-alpine AS frontend
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
 
@@ -24,7 +22,7 @@ WORKDIR /var/www/html
 
 
 # ---------------------------------------------------------
-# Install system dependencies
+# Install system dependencies and configure Nginx
 # ---------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
@@ -41,6 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libonig-dev \
     libxml2-dev \
     libcurl4-openssl-dev \
+    && rm -f /etc/nginx/sites-enabled/default \
     && rm -rf /var/lib/apt/lists/*
 
 
@@ -54,28 +53,17 @@ RUN docker-php-ext-configure gd \
 
 # ---------------------------------------------------------
 # Install PHP extensions
-# OPcache is already included in PHP 8.5.
-# Do not install it separately.
 # ---------------------------------------------------------
-RUN docker-php-ext-install bcmath
-
-RUN docker-php-ext-install curl
-
-RUN docker-php-ext-install exif
-
-RUN docker-php-ext-install gd
-
-RUN docker-php-ext-install intl
-
-RUN docker-php-ext-install mbstring
-
-RUN docker-php-ext-install pcntl
-
-RUN docker-php-ext-install pdo_pgsql
-
-RUN docker-php-ext-install xml
-
-RUN docker-php-ext-install zip
+RUN docker-php-ext-install bcmath \
+    && docker-php-ext-install curl \
+    && docker-php-ext-install exif \
+    && docker-php-ext-install gd \
+    && docker-php-ext-install intl \
+    && docker-php-ext-install mbstring \
+    && docker-php-ext-install pcntl \
+    && docker-php-ext-install pdo_pgsql \
+    && docker-php-ext-install xml \
+    && docker-php-ext-install zip
 
 
 # ---------------------------------------------------------
