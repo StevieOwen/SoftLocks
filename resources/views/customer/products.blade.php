@@ -271,7 +271,7 @@
 
                                     {{-- Buy now --}}
                                     <form
-                                        action="{{ route('checkout.buy-now', $product->getRouteKey()) }}"
+                                        action="{{ route('orders.buy-now', $product->getRouteKey()) }}"
                                         method="POST"
                                         class="mt-2"
                                     >

@@ -32,16 +32,16 @@ class CheckoutController extends Controller
                     ->with('error', 'This product is currently unavailable.');
             }
 
+            // Use the same item structure as cart checkout
             $items = collect([
                 (object) [
                     'product' => $product,
                     'quantity' => $buyNow['quantity'],
-                ],
+                ]
             ]);
 
             $cart = null;
         } else {
-            // Normal cart checkout
             $cart = Cart::where('session_id', session()->getId())
                 ->where('status', 'active')
                 ->with('items.product')
@@ -55,9 +55,9 @@ class CheckoutController extends Controller
             $items = $cart->items;
         }
 
-        $subtotal = $items->sum(function ($item) {
-            return $item->quantity * $item->product->sell_price;
-        });
+        $subtotal = $items->sum(
+            fn ($item) => $item->quantity * $item->product->sell_price
+        );
 
         return view('customer.checkout.index', compact(
             'cart',
@@ -66,14 +66,11 @@ class CheckoutController extends Controller
         ));
     }
 
-    /**
-     * Process checkout submission.
-     */
     public function store(Request $request)
     {
         $data = $this->validateCustomerData($request);
 
-        // Check whether checkout originated from Buy Now
+        // If the customer selected Buy Now
         $buyNow = session()->get('buy_now');
 
         if ($buyNow) {
@@ -85,10 +82,9 @@ class CheckoutController extends Controller
                 $data
             );
 
-            // Clear temporary Buy Now data
             session()->forget('buy_now');
         } else {
-            // Create order from cart
+            // Otherwise, checkout using the cart
             $order = $this->checkoutService->createFromCart(
                 session()->getId(),
                 $data
@@ -104,10 +100,6 @@ class CheckoutController extends Controller
             );
     }
 
-    /**
-     * Handle Buy Now button.
-     * Store the selected product temporarily and redirect to checkout.
-     */
     public function buyNow(Request $request, Product $product)
     {
         $data = $request->validate([
@@ -119,13 +111,46 @@ class CheckoutController extends Controller
                 ->with('error', 'This product is currently unavailable.');
         }
 
-        // Store selected product in session
+        // Store the selected product temporarily
         session()->put('buy_now', [
             'product_id' => $product->id,
-            'quantity' => (int) $data['quantity'],
+            'quantity' => $data['quantity'],
         ]);
 
         return redirect()->route('checkout.index');
+    }
+    /**
+     * Ensure the current user is a manager or admin.
+     */
+    private function authorizeManager(): void
+    {
+        abort_unless(
+            auth()->check() &&
+            in_array(auth()->user()->role, ['admin', 'manager']),
+            403
+        );
+    }
+
+    /**
+     * Display an order to a customer.
+     */
+    public function show(Order $order)
+    {
+        $authorizedOrders = session()->get('authorized_orders', []);
+
+        $authorizedOrders = array_map(
+            'strval',
+            $authorizedOrders
+        );
+
+        abort_unless(
+            in_array((string) $order->id, $authorizedOrders, true),
+            403
+        );
+
+        $order->load('items.product');
+
+        return view('customer.orders.show', compact('order'));
     }
 
     /**

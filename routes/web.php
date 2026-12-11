@@ -124,9 +124,6 @@ Route::controller(OrderController::class)->group(function () {
 
     Route::get('/orders/{order}','show')->name('orders.show');
     Route::get('/my-orders', 'customerOrders')->name('customer.orders');
-    Route::get('/orders/index','index')->name('orders.index');
-    Route::post('/orders/store','store')->name('orders.store');
-    Route::post('/orders/buy-now','buyNow')->name('orders.buyNow');
 
 });
 
@@ -143,9 +140,9 @@ Route::controller(CartController::class)->group(function () {
 
 Route::controller(CheckoutController::class)->group(function () {
 
-        Route::get('/checkout','index')->name('checkout.index');
-        Route::post('/checkout','store')->name('checkout.store');
-        Route::post('/buy-now/{product}','buyNow')->name('checkout.buy-now');
+        Route::get('/checkout','index')->name('orders.index');
+        Route::post('/checkout','store')->name('orders.store');
+        Route::post('/buy-now/{product}','buyNow')->name('orders.buy-now');
 
 
 });
