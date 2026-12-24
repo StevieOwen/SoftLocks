@@ -50,8 +50,15 @@ class AdminController extends Controller
     public function dashboard()
     {
         $audits = Audit_log::latest()->paginate(15);
+        $totalUsers =User::count();
+        $activeUsers =User::where('is_active', yes)->count();
+        $adminUsers =User::where('role', 'admin')->count();
+        $managerUsers =User::where('role', 'manager')->count();
 
-        return view('admin.dashboard', compact('audits'));
+        return view('admin.dashboard', compact(['audits','totalUsers','activeUsers','adminUsers','managerUsers']));
+         
+        
+    
     }
 
     /**

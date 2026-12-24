@@ -1,13 +1,6 @@
 
 <x-admin-layout title="Dashboard">
 
-    @php
-        $totalUsers = \App\Models\User::count();
-        $activeUsers = \App\Models\User::where('is_active', true)->count();
-        $adminUsers = \App\Models\User::where('role', 'admin')->count();
-        $managerUsers = \App\Models\User::where('role', 'manager')->count();
-    @endphp
-
     <div class="space-y-8">
 
         {{-- Welcome --}}
