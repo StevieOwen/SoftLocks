@@ -6,6 +6,10 @@
     "start_url": "/login",
     "scope": "/",
     "display": "standalone",
+    "display_override": [
+        "window-controls-overlay",
+        "standalone"
+    ],
     "orientation": "portrait",
     "background_color": "#FFF9FA",
     "theme_color": "#E83E78",
@@ -27,6 +31,21 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "/screenshots/softlocks-mobile.png",
+            "sizes": "467x825",
+            "type": "image/png",
+            "label": "SoftLocks Staff mobile interface"
+        },
+        {
+            "src": "/screenshots/softlocks-desktop.png",
+            "sizes": "1041x588",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "SoftLocks Staff desktop interface"
         }
     ]
 }
