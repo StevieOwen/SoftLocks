@@ -51,7 +51,7 @@ class AdminController extends Controller
     {
         $audits = Audit_log::latest()->paginate(15);
         $totalUsers =User::count();
-        $activeUsers =User::where('is_active', yes)->count();
+        $activeUsers =User::where('is_active', 'yes')->count();
         $adminUsers =User::where('role', 'admin')->count();
         $managerUsers =User::where('role', 'manager')->count();
 
