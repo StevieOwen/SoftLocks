@@ -36,7 +36,7 @@
             </div>
         @endif
 
-        <form action="{{ route('checkout.store') }}" method="POST">
+        <form action="{{ route('orders.store') }}" method="POST">
             @csrf
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -282,7 +282,7 @@
                         </div>
 
                         <a
-                            href="{{ route('checkout.index') }}"
+                            href="{{ route('orders.index') }}"
                             class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E83E78] px-5 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#D82F70] transition"
                         >
                             Proceed to Checkout
