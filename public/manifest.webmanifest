@@ -1,0 +1,53 @@
+{
+    "id": "/",
+    "name": "SoftLocks | Beauty & Style",
+    "short_name": "SoftLocks",
+    "description": "Discover locks and accessories at SoftLocks.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": [
+        "window-controls-overlay",
+        "standalone"
+    ],
+    "orientation": "portrait",
+    "background_color": "#FFF9FA",
+    "theme_color": "#E83E78",
+
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+
+    "screenshots": [
+        {
+            "src": "/screenshots/softlocks-mobile.png",
+            "sizes": "750x1334",
+            "type": "image/png",
+            "label": "SoftLocks mobile shopping experience"
+        },
+        {
+            "src": "/screenshots/softlocks-desktop.png",
+            "sizes": "1280x720",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "SoftLocks desktop shopping experience"
+        }
+    ]
+}

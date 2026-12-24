@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#E83E78">
+
+    <title>Offline | SoftLocks</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #FFF9FA;
+            color: #292326;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 420px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            border-radius: 22px;
+            background: #E83E78;
+            color: white;
+            font-family: Georgia, serif;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            color: #E83E78;
+        }
+
+        p {
+            color: #75636B;
+            line-height: 1.7;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 12px;
+            background: #E83E78;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">S</div>
+
+        <h1>You're currently offline</h1>
+
+        <p>
+            It looks like your internet connection is unavailable.
+            Please reconnect to continue shopping with SoftLocks.
+        </p>
+
+        <button onclick="window.location.reload()">
+            Try Again
+        </button>
+    </div>
+</body>
+</html>

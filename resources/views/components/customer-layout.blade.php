@@ -7,6 +7,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+
+    <link rel="icon" type="image/svg+xml" href="{{ asset('pwa-icon.svg') }}">
+
+    <meta name="theme-color" content="#E83E78">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <meta name="apple-mobile-web-app-title" content="SoftLocks">
+
+    <link rel="apple-touch-icon" href="{{ asset('pwa-icon.svg') }}">
 
     <title>{{ $title }}</title>
 
@@ -191,6 +206,53 @@
         {{ $slot }}
     </main>
 
+    {{-- PWA Installation Banner --}}
+    <div
+        id="pwa-install-banner"
+        hidden
+        class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md
+            rounded-2xl border border-pink-100 bg-white p-4 shadow-xl"
+    >
+        <div class="flex items-center gap-3">
+
+            <img
+                src="{{ asset('pwa-icon.svg') }}"
+                alt="SoftLocks"
+                class="h-12 w-12 rounded-xl"
+            >
+
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold text-gray-800">
+                    Install SoftLocks
+                </p>
+
+                <p id="pwa-install-message" class="text-xs text-gray-500">
+                    Add SoftLocks to your home screen.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                id="pwa-install-button"
+                hidden
+                class="rounded-xl bg-[#E83E78] px-4 py-2
+                    text-sm font-semibold text-white"
+            >
+                Install
+            </button>
+
+            <button
+                type="button"
+                id="pwa-install-close"
+                class="rounded-lg px-2 py-1 text-gray-400 hover:bg-pink-50"
+                aria-label="Close installation message"
+            >
+                &times;
+            </button>
+
+        </div>
+    </div>
+
     {{-- Footer --}}
     <footer class="mt-16 border-t border-pink-100 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -212,5 +274,114 @@
         </div>
     </footer>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const banner = document.getElementById('pwa-install-banner');
+            const installButton = document.getElementById('pwa-install-button');
+            const closeButton = document.getElementById('pwa-install-close');
+            const message = document.getElementById('pwa-install-message');
+
+            let deferredPrompt = null;
+            let reloaded = false;
+
+            // Register the service worker.
+            if ('serviceWorker' in navigator) {
+
+                const hadController = !!navigator.serviceWorker.controller;
+
+                navigator.serviceWorker.register('/sw.js', {
+                    scope: '/'
+                })
+                .then((registration) => {
+                    console.log('SoftLocks service worker registered.');
+
+                    // Check whether a newer service worker is available.
+                    registration.update();
+                })
+                .catch((error) => {
+                    console.error('Service worker registration failed:', error);
+                });
+
+                // Reload when an updated service worker takes control.
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+
+                    if (hadController && !reloaded) {
+                        reloaded = true;
+                        window.location.reload();
+                    }
+
+                });
+            }
+
+            // Check if the app is already installed.
+            const isStandalone =
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true;
+
+            if (isStandalone) {
+                banner.hidden = true;
+                return;
+            }
+
+            // Android and supported desktop browsers.
+            window.addEventListener('beforeinstallprompt', (event) => {
+
+                event.preventDefault();
+
+                deferredPrompt = event;
+
+                banner.hidden = false;  
+                installButton.hidden = false;
+
+                message.textContent = 'Install our app for quick access to SoftLocks.';
+
+            });
+
+            // Installation button.
+            installButton.addEventListener('click', async () => {
+
+                if (!deferredPrompt) {
+                    return;
+                }
+
+                deferredPrompt.prompt();
+
+                const result = await deferredPrompt.userChoice;
+
+                if (result.outcome === 'accepted') {
+                    console.log('SoftLocks installation accepted.');
+                }
+
+                deferredPrompt = null;
+                banner.hidden = true;
+
+            });
+
+            // iPhone and iPad installation instructions.
+            const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+            if (isIOS && !isStandalone) {
+
+                banner.hidden = false;
+                installButton.hidden = true;
+
+                message.textContent =
+                    'Tap Share in Safari, then select "Add to Home Screen".';
+            }
+
+            // Close the banner.
+            closeButton.addEventListener('click', () => {
+                banner.hidden = true;
+            });
+
+            // Hide the banner after successful installation.
+            window.addEventListener('appinstalled', () => {
+                banner.hidden = true;
+                deferredPrompt = null;
+            });
+
+        });
+    </script>
 </body>
 </html>
