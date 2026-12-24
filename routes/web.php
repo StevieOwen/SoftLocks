@@ -126,7 +126,7 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
 
 Route::controller(OrderController::class)->group(function () {
 
-    Route::get('/orders/{order}','show')->name('orders.show');
+    
     Route::get('/my-orders', 'customerOrders')->name('customer.orders');
 
 });
@@ -144,6 +144,7 @@ Route::controller(CartController::class)->group(function () {
 
 Route::controller(CheckoutController::class)->group(function () {
 
+        Route::get('/orders/{order}','show')->name('orders.show');
         Route::get('/checkout','index')->name('orders.index');
         Route::post('/checkout','store')->name('orders.store');
         Route::post('/buy-now/{product}','buyNow')->name('orders.buy-now');

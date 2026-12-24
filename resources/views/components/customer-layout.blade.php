@@ -1,5 +1,5 @@
 
-@props(['title' => 'SoftLocks | Beauty & Style'])
+@props(['title' => 'SoftLocs | Beauty & Style'])
 
 <!DOCTYPE html>
 <html lang="en">
@@ -19,7 +19,7 @@
 
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-    <meta name="apple-mobile-web-app-title" content="SoftLocks">
+    <meta name="apple-mobile-web-app-title" content="SoftLocs">
 
     <link rel="apple-touch-icon" href="{{ asset('pwa-icon.svg') }}">
 
@@ -75,7 +75,7 @@
 
                     <div>
                         <span class="brand-font text-2xl text-[#E83E78]">
-                            SoftLocks
+                            SoftLocs
                         </span>
                         <p class="text-[10px] uppercase tracking-[0.2em] text-gray-400 -mt-1">
                             Beauty & Style
@@ -217,17 +217,17 @@
 
             <img
                 src="{{ asset('pwa-icon.svg') }}"
-                alt="SoftLocks"
+                alt="SoftLocs"
                 class="h-12 w-12 rounded-xl"
             >
 
             <div class="min-w-0 flex-1">
                 <p class="font-semibold text-gray-800">
-                    Install SoftLocks
+                    Install SoftLocs
                 </p>
 
                 <p id="pwa-install-message" class="text-xs text-gray-500">
-                    Add SoftLocks to your home screen.
+                    Add SoftLocs to your home screen.
                 </p>
             </div>
 
@@ -260,14 +260,14 @@
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
 
                 <div class="text-center sm:text-left">
-                    <span class="brand-font text-xl text-[#E83E78]">SoftLocks</span>
+                    <span class="brand-font text-xl text-[#E83E78]">SoftLocs</span>
                     <p class="mt-1 text-xs text-gray-500">
                         Beauty, elegance and style.
                     </p>
                 </div>
 
                 <p class="text-xs text-gray-400 text-center">
-                    &copy; {{ date('Y') }} SoftLocks. All rights reserved.
+                    &copy; {{ date('Y') }} SoftLocs. All rights reserved.
                 </p>
 
             </div>
@@ -294,7 +294,7 @@
                     scope: '/'
                 })
                 .then((registration) => {
-                    console.log('SoftLocks service worker registered.');
+                    console.log('SoftLocs service worker registered.');
 
                     // Check whether a newer service worker is available.
                     registration.update();
@@ -334,7 +334,7 @@
                 banner.hidden = false;  
                 installButton.hidden = false;
 
-                message.textContent = 'Install our app for quick access to SoftLocks.';
+                message.textContent = 'Install our app for quick access to SoftLocs.';
 
             });
 
@@ -350,7 +350,7 @@
                 const result = await deferredPrompt.userChoice;
 
                 if (result.outcome === 'accepted') {
-                    console.log('SoftLocks installation accepted.');
+                    console.log('SoftLocs installation accepted.');
                 }
 
                 deferredPrompt = null;

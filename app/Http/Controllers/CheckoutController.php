@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\Product;
 use App\Services\CheckoutService;
 use Illuminate\Http\Request;
+use App\Models\Order; 
 
 class CheckoutController extends Controller
 {
@@ -117,7 +118,7 @@ class CheckoutController extends Controller
             'quantity' => $data['quantity'],
         ]);
 
-        return redirect()->route('checkout.index');
+        return redirect()->route('orders.index');
     }
     /**
      * Ensure the current user is a manager or admin.
