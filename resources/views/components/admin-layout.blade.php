@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ $title ?? 'Admin Dashboard' }} | Softlocsplug</title>
+
+    {{-- Staff PWA --}}
+    <link rel="manifest" href="{{ asset('staff.webmanifest') }}">
+    <link rel="icon" type="image/png" href="{{ asset('icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+
+    <meta name="theme-color" content="#E83E78">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SoftLocks Staff">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -133,6 +143,7 @@
                     Administration Panel
                 </p>
             </div>
+
         </aside>
 
         {{-- Main application area --}}
@@ -168,6 +179,7 @@
                     <span class="hidden text-sm font-medium text-[#927D85] lg:block">
                         Administration Panel
                     </span>
+
                 </div>
 
                 {{-- Right: Admin information + logout --}}
@@ -220,6 +232,9 @@
 
         </div>
     </div>
+
+    {{-- Staff PWA installation prompt --}}
+    @include('partials.staff-pwa-install')
 
     {{-- Mobile sidebar functionality --}}
     <script>
