@@ -38,13 +38,13 @@
     "screenshots": [
         {
             "src": "/screenshots/softlocks-mobile.png",
-            "sizes": "750x1334",
+            "sizes": "467x825",
             "type": "image/png",
             "label": "SoftLocks mobile shopping experience"
         },
         {
             "src": "/screenshots/softlocks-desktop.png",
-            "sizes": "1280x720",
+            "sizes": "1041x588",
             "type": "image/png",
             "form_factor": "wide",
             "label": "SoftLocks desktop shopping experience"
