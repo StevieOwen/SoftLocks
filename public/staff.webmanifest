@@ -27,7 +27,7 @@
             "purpose": "any"
         },
         {
-            "src": "/icons/icon-512.png",
+            "src": "/icons/icon-512-maskable.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
@@ -35,13 +35,13 @@
     ],
     "screenshots": [
         {
-            "src": "/screenshots/softlocks-mobile.png",
-            "sizes": "467x825",
+            "src": "/screenshots/staff-mobile.png",
+            "sizes": "468x826",
             "type": "image/png",
             "label": "SoftLocks Staff mobile interface"
         },
         {
-            "src": "/screenshots/softlocks-desktop.png",
+            "src": "/screenshots/staff-desktop.png",
             "sizes": "1041x588",
             "type": "image/png",
             "form_factor": "wide",
